@@ -21268,6 +21268,7 @@ function roosterSortSprekersAlpha(){
 }
 function renderRooster(){
   var el=document.getElementById('rooster-content'); if(!el) return;
+  if(_rooIsBlank()){ el.innerHTML=renderRoosterBlank(); return; }
   var h='';
 
   roosterSortKerkenAlpha();
@@ -21645,8 +21646,20 @@ function roosterReview(){
 // ── Multiple lists: switch between saved Rooster lists ──
 // The active list is roosterData itself; the others live inside it as
 // roosterData.otherLists = [{id,name,data}], so they save and sync with it.
+// ── No list by default: a fresh Rooster shows only "+ New list" until one is created ──
+function _rooIsBlank(){
+  var d=roosterData||{};
+  return !d.listId && !(d.otherLists&&d.otherLists.length) && !(d.kerken||[]).length && !(d.sprekers||[]).length && !(d.rooster||[]).length && !(d.periode&&d.periode.start) && !(d.voetnoten||[]).length;
+}
+function _rooBlankData(){ return {kerken:[],sprekers:[],rooster:[],gesloten:[],periode:{start:'',end:''},weekday:6,voetnoten:[],egwQuote:'',egwAuthor:'',egwSigner:'',egwSignerRole:'',geschiedenis:{},historyEnabled:true,purpose:'prediking',purposeCustom:'',dateOrient:'h'}; }
+function renderRoosterBlank(){
+  var h='<div class="card" style="padding:0;margin-bottom:10px;overflow:hidden"><div onclick="roosterNewList()" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:16px;cursor:pointer;color:var(--brand);font-size:14px;font-weight:700">+ '+escapeHtml(tp('rooster_list_new_tip'))+'</div></div>';
+  if(typeof cronoImportPick==='function') h+='<div style="text-align:center"><a href="#" onclick="cronoImportPick();return false" style="font-size:12px;color:var(--text3)">'+escapeHtml(tp('crono_import'))+'</a></div>';
+  return h;
+}
 function _rooClone(o){ return JSON.parse(JSON.stringify(o)); }
 function _rooEnsureList(){
+  if(_rooIsBlank()){ if(!roosterData.otherLists) roosterData.otherLists=[]; return; }
   if(!roosterData.listId) roosterData.listId='l'+Date.now()+Math.random().toString(36).slice(2,6);
   if(!roosterData.listName) roosterData.listName=tp('rooster_list_default')+' 1';
   if(!roosterData.otherLists) roosterData.otherLists=[];
@@ -21661,7 +21674,7 @@ function _rooResetUi(){ roosterUndoStack=[]; roosterRedoStack=[]; _spExpanded={}
 function _roosterNewListOld(){
   var name=prompt(tp('rooster_list_new_prompt'),tp('rooster_list_default')+' '+((roosterData.otherLists||[]).length+2));
   if(!name||!name.trim()) return;
-  var st=_rooStash(); var others=st.others.concat([st.entry]);
+  var _bl=_rooIsBlank(); var st=_bl?{others:[],entry:null}:_rooStash(); var others=_bl?[]:st.others.concat([st.entry]);
   var fresh={kerken:[],sprekers:[],rooster:[],gesloten:[],periode:{start:'',end:''},weekday:6,voetnoten:[],egwQuote:'',egwAuthor:'',egwSigner:'',egwSignerRole:'',geschiedenis:{},historyEnabled:true,purpose:'prediking',purposeCustom:'',dateOrient:'h'};
   fresh.listId='l'+Date.now()+Math.random().toString(36).slice(2,6); fresh.listName=name.trim(); fresh.otherLists=others;
   roosterData=fresh; _rooResetUi(); _rooSetOpen=true; _rooBodyOpen=true; _rooYear=false; _roosterTab='rooster'; saveRooster(); renderRooster();
@@ -21683,8 +21696,8 @@ function roosterRenameList(){
 }
 function roosterDeleteList(){
   _rooEnsureList();
-  if(!roosterData.otherLists.length){ alert(tp('rooster_list_only_one')); return; }
   if(!confirm(tp('rooster_list_delete_confirm'))) return;
+  if(!roosterData.otherLists.length){ roosterData=_rooBlankData(); _rooResetUi(); saveRooster(); renderRooster(); return; }
   var others=roosterData.otherLists.slice(); var next=others.shift();
   var nd=next.data; nd.listId=next.id; nd.listName=next.name; nd.listGroup=next.group||''; nd.otherLists=others;
   if(!nd.gesloten)nd.gesloten=[]; if(!nd.voetnoten)nd.voetnoten=[]; if(!nd.geschiedenis)nd.geschiedenis={};
@@ -21775,7 +21788,7 @@ function renderRoosterListBar(mode){
       h+='<span style="flex:1;min-width:0;font-size:14px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(l.name)+'</span>';
       h+='<button onclick="event.stopPropagation();roosterToggleSettings()" title="'+escapeHtml(tp('rooster_settings_lbl'))+'" style="'+ib2+';font-size:21px'+(_rooSetOpen?';background:rgba(255,255,255,.38)':'')+'">⚙</button>';
       h+='<button onclick="event.stopPropagation();roosterListEdit()" title="'+escapeHtml(tp('rooster_list_rename_tip'))+'" style="'+ib2+'">✎</button>';
-      if(_rooAllListsSorted().length>1) h+='<button onclick="event.stopPropagation();roosterDeleteList()" title="'+escapeHtml(tp('rooster_list_delete_tip'))+'" style="'+ib2+'">✕</button>';
+      h+='<button onclick="event.stopPropagation();roosterDeleteList()" title="'+escapeHtml(tp('rooster_list_delete_tip'))+'" style="'+ib2+'">✕</button>';
       h+='</div></div>';
     } else {
       h+=wrap+'<div onclick="roosterOpenList(\''+l.id+'\')" style="display:flex;align-items:center;gap:6px;padding:12px;cursor:pointer;background:var(--brand)">';
@@ -21914,7 +21927,7 @@ function roosterWizRender(){
 }
 function roosterWizFinish(){
   var w=_wz; if(!w) return;
-  var st=_rooStash(); var others=st.others.concat([st.entry]);
+  var _bl=_rooIsBlank(); var st=_bl?{others:[],entry:null}:_rooStash(); var others=_bl?[]:st.others.concat([st.entry]);
   var fresh={kerken:[],sprekers:[],rooster:[],gesloten:[],periode:{start:w.start||'',end:w.end||''},weekday:(w.purpose==='prediking'?6:(w.weekday==null||isNaN(w.weekday)?6:w.weekday)),voetnoten:[],egwQuote:'',egwAuthor:'',egwSigner:'',egwSignerRole:'',geschiedenis:{},historyEnabled:true,purpose:w.purpose,purposeCustom:w.purpose==='overig'?w.custom:'',dateOrient:'h',interval:w.interval||1};
   var named=w.locs.filter(function(l){return (l.naam||'').trim();});
   named.forEach(function(l,i){ fresh.kerken.push({id:'k'+Date.now()+'_'+i,naam:l.naam.trim(),plaats:'',grootte:'middel',eigenGebouw:false}); });
@@ -23208,8 +23221,9 @@ function cronoImportText(text){
   var lists=(d&&d.zdaCronograma)?(d.list?[d.list]:(d.lists||[])):[];
   lists=lists.filter(function(l){return l&&l.data&&typeof l.data==='object';});
   if(!lists.length){ alert(tp('crono_import_bad')); return; }
-  _rooEnsureList();
-  var names={}; names[roosterData.listName]=1; (roosterData.otherLists||[]).forEach(function(l){names[l.name]=1;});
+  var blank=_rooIsBlank();
+  if(blank){ roosterData.otherLists=[]; } else _rooEnsureList();
+  var names={}; if(!blank) names[roosterData.listName]=1; (roosterData.otherLists||[]).forEach(function(l){names[l.name]=1;});
   var added=[];
   lists.forEach(function(l,i){
     var nm=(l.name||'Lista'), base=nm, n=2; while(names[nm]){ nm=base+' ('+(n++)+')'; } names[nm]=1;
@@ -23217,6 +23231,7 @@ function cronoImportText(text){
     roosterData.otherLists.push({id:'l'+Date.now()+Math.random().toString(36).slice(2,6)+i,name:nm,group:(l.group||''),data:data});
     added.push(nm);
   });
+  if(blank&&roosterData.otherLists.length){ var first=roosterData.otherLists.shift(); var nd=first.data; nd.listId=first.id; nd.listName=first.name; nd.listGroup=first.group||''; nd.otherLists=roosterData.otherLists; if(!nd.gesloten)nd.gesloten=[]; if(!nd.voetnoten)nd.voetnoten=[]; if(!nd.geschiedenis)nd.geschiedenis={}; roosterData=nd; _rooResetUi(); }
   saveRooster(); renderRooster();
   alert(tp('crono_import_ok')+added.join(', '));
 }
