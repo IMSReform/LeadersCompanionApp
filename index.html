@@ -22435,6 +22435,11 @@ function renderRoosterMain(){
   h+='<textarea id="rp-voetnoten" rows="4" placeholder="'+tp('rooster_footnotes_ph')+'" oninput="roosterSetVoetnoten(this.value)" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box;resize:vertical;font-family:inherit">'+(roosterData.voetnoten||[]).join('\n')+'</textarea>';
   h+='<div id="rp-voetnoten-num" style="margin-top:8px;font-size:12px;color:var(--text2);line-height:1.6">'+roosterFootNumHtml()+'</div>';
   h+='</div>';
+  h+='<div class="card" style="padding:12px 14px;margin-bottom:8px">';
+  h+='<div class="card-label" style="margin-bottom:6px">'+tMap({nl:'Algemene notities (in PDF)',en:'General notes (in PDF)',es:'Notas generales (en PDF)',fr:'Notes générales (dans le PDF)',de:'Allgemeine Notizen (im PDF)',ro:'Note generale (în PDF)',it:'Note generali (nel PDF)',pt:'Notas gerais (no PDF)'})+'</div>';
+  h+='<div style="font-size:11px;color:var(--text3);margin-bottom:8px">'+tMap({nl:'Vrije tekst onder het rooster, zonder nummer. Los van de voetnoten bij de dagen.',en:'Free text below the schedule, without a number. Separate from the footnotes on the days.',es:'Texto libre debajo del programa, sin número. Independiente de las notas al pie de los días.',fr:'Texte libre sous le programme, sans numéro. Distinct des notes de bas de page des jours.',de:'Freier Text unter dem Plan, ohne Nummer. Getrennt von den Fußnoten bei den Tagen.',ro:'Text liber sub program, fără număr. Separat de notele de subsol ale zilelor.',it:'Testo libero sotto il programma, senza numero. Separato dalle note a piè di pagina dei giorni.',pt:'Texto livre abaixo do programa, sem número. Separado das notas de rodapé dos dias.'})+'</div>';
+  h+='<textarea rows="3" oninput="roosterData.notes=this.value" onchange="saveRooster()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box;resize:vertical;font-family:inherit">'+escapeHtml(roosterData.notes||'')+'</textarea>';
+  h+='</div>';
 
   return h;
 }
@@ -23150,6 +23155,11 @@ function roosterExport(){
     footnotesHtml='<div class="footnotes">'+roosterData.voetnoten.map(function(t,i){return '<div>'+(i+1)+') '+t+'</div>';}).join('')+'</div>';
   }
 
+  var notesHtml='';
+  if(roosterData.notes&&roosterData.notes.trim()){
+    notesHtml='<div class="footnotes" style="margin-top:3mm">'+roosterData.notes.split('\n').filter(function(l){return l.trim();}).map(function(l){return '<div>'+escapeHtml(l)+'</div>';}).join('')+'</div>';
+  }
+
   var style=''
     +'@page{size:A4;margin:0}'
     +'*{box-sizing:border-box}'
@@ -23215,6 +23225,7 @@ function roosterExport(){
   w.document.write(quoteHtml);
   w.document.write(tbl);
   w.document.write(footnotesHtml);
+  w.document.write(notesHtml);
   w.document.write('</div>');
   w.document.write('<br><button class="print-btn" onclick="window.print()">'+tp('rooster_pdf_print')+'</button>');
   // Auto-open the print/save-as-PDF dialog once the page (incl. the
