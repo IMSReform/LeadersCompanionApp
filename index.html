@@ -23105,6 +23105,7 @@ function roosterExport(){
   });
 
   var _pdfVert=(roosterData.dateOrient==='v');
+  var _isP=function(sab){return !!roosterData.online&&_rooPres(sab);}; // in-person Sabbaths are shaded, same as in the app
   function _pdfCell(sab,k,dienst){
     var entry=roosterData.rooster.find(function(r){return r.sabbath===sab&&r.kerkId===k.id&&(r.dienst||1)===dienst;});
     var sp=entry?sprekers.find(function(s){return s.id===entry.sprekerId;}):null;
@@ -23119,14 +23120,14 @@ function roosterExport(){
   var tbl;
   if(!_pdfVert){
   tbl='<table class="rooster-tbl"><thead>';
-  tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th>'+roosterISOWeek(new Date(sab))+'</th>';}).join('')+'</tr>';
-  tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_month')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th>'+MAANDEN[parseInt(dp[1])-1]+'</th>';}).join('')+'</tr>';
-  tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_date')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th>'+parseInt(dp[2])+'</th>';}).join('')+'</tr>';
-  if(roosterData.online) tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th style="font-weight:400;font-size:8px">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</th>';}).join('')+'</tr>';
+  tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th'+(_isP(sab)?' class="pres"':'')+'>'+roosterISOWeek(new Date(sab))+'</th>';}).join('')+'</tr>';
+  tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_month')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+MAANDEN[parseInt(dp[1])-1]+'</th>';}).join('')+'</tr>';
+  tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_date')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+parseInt(dp[2])+'</th>';}).join('')+'</tr>';
+  if(roosterData.online) tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th class="'+(_isP(sab)?'pres':'')+'" style="font-weight:400;font-size:8px">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</th>';}).join('')+'</tr>';
   tbl+='</thead><tbody>';
   rowDefs.forEach(function(rd,ri){
     var k=rd.kerk, dienst=rd.dienst;
-    tbl+='<tr'+(ri%2===1?' class="alt"':'')+'><td class="rlabel">'+k.naam+(k.frequentie&&k.frequentie>1?' ('+dienst+')':'')+'</td>';
+    tbl+='<tr'+(ri%2===1&&!roosterData.online?' class="alt"':'')+'><td class="rlabel">'+k.naam+(k.frequentie&&k.frequentie>1?' ('+dienst+')':'')+'</td>';
     sabbaths.forEach(function(sab){
       var entry=roosterData.rooster.find(function(r){return r.sabbath===sab&&r.kerkId===k.id&&(r.dienst||1)===dienst;});
       var sp=entry?sprekers.find(function(s){return s.id===entry.sprekerId;}):null;
@@ -23138,7 +23139,7 @@ function roosterExport(){
       else { cell='—'; }
       var sup=entry&&entry.voetnoot?' <sup>'+entry.voetnoot+')</sup>':'';
       var thema=entry&&entry.thema?'<br><span class="thema">'+entry.thema+'</span>':'';
-      tbl+='<td>'+cell+sup+thema+'</td>';
+      tbl+='<td'+(_isP(sab)?' class="pres"':'')+'>'+cell+sup+thema+'</td>';
     });
     tbl+='</tr>';
   });
@@ -23148,7 +23149,7 @@ function roosterExport(){
     tbl='<table class="rooster-tbl vert"><thead><tr><th class="rlabel wk">'+tp('rooster_date_col')+'</th><th class="rlabel mo"></th>'+rowDefs.map(function(rd){return '<th>'+rd.kerk.naam+(rd.kerk.frequentie&&rd.kerk.frequentie>1?' ('+rd.dienst+')':'')+'</th>';}).join('')+'</tr></thead><tbody>';
     sabbaths.forEach(function(sab,si){
       var dp=sab.split('-');
-      tbl+='<tr'+(si%2===1?' class="alt"':'')+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td><td class="rlabel wkn">'+roosterISOWeek(new Date(sab))+(roosterData.online?'<br>'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom'):'')+'</td>';
+      tbl+='<tr'+(_isP(sab)?' class="pres"':((si%2===1&&!roosterData.online)?' class="alt"':''))+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td><td class="rlabel wkn">'+roosterISOWeek(new Date(sab))+(roosterData.online?'<br>'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom'):'')+'</td>';
       rowDefs.forEach(function(rd){ tbl+=_pdfCell(sab,rd.kerk,rd.dienst); });
       tbl+='</tr>';
     });
@@ -23216,6 +23217,7 @@ function roosterExport(){
     // get the bordered/filled treatment.
     +'.rooster-tbl thead th.rlabel{border:none;background:transparent;color:#1a2733}'
     +'.rooster-tbl tbody tr.alt{background:#F7F9FB}'
+    +'.rooster-tbl tbody tr.pres td,.rooster-tbl tbody td.pres{background:#E4EBE0!important}.rooster-tbl thead th.pres{background:#83A371!important;color:#fff!important}'
     +'.rooster-tbl.vert th.wk{width:16mm}.rooster-tbl.vert th.mo{width:9mm}.rooster-tbl tr{page-break-inside:avoid;break-inside:avoid}.rooster-tbl.vert td.wkn{text-align:center;font-weight:400;color:#888}'
     +'.rooster-tbl .thema{font-size:7.5px;color:#888}'
     +'.footnotes{margin-top:2mm;font-size:9px;color:#555;line-height:1.4}'
