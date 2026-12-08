@@ -23146,7 +23146,7 @@ function roosterExport(){
   }
 
   var style=''
-    +'@page{size:A5;margin:10mm}'
+    +'@page{size:A5;margin:16mm 10mm 14mm}'
     +'*{box-sizing:border-box}'
     // Browsers strip background colors/images from print output by default
     // (a "save ink" default), which is why the blue header and light-blue
@@ -23202,8 +23202,8 @@ function roosterExport(){
   // image per language. 8pt keeps it proportioned for this PDF's smaller A5
   // page (the GC export's A4 page uses 11pt).
   // Own block with clearance below, so the isotope can never run into the table header.
-  w.document.write('<table class="pg"><thead><tr><td><div style="height:14mm"></div></td></tr></thead><tfoot><tr><td><div style="height:14mm"></div></td></tr></tfoot><tbody><tr><td>');
-  w.document.write('<div style="display:block;overflow:visible;padding-top:10mm;margin-bottom:6mm;break-after:avoid;page-break-after:avoid">'+orgHeaderHtml(8)+'</div>');
+  w.document.write('<table class="pg"><tbody><tr><td>');
+  w.document.write('<div style="display:block;overflow:visible;padding-top:0;margin-bottom:6mm;break-after:avoid;page-break-after:avoid">'+orgHeaderHtml(8)+'</div>');
   var _pdfTitle=(roosterData.listName&&roosterData.listName.trim())||((roosterData.purpose||'prediking')==='prediking'?tp('rooster_pdf_title'):roosterPurposeLabel());
   var _pdfPeriod=sabbaths.length?(MAANDEN[parseInt(sabbaths[0].split('-')[1])-1]+' '+sabbaths[0].split('-')[0]+' \u2013 '+MAANDEN[parseInt(sabbaths[sabbaths.length-1].split('-')[1])-1]+' '+sabbaths[sabbaths.length-1].split('-')[0]):'';
   w.document.write('<div class="pdf-title">'+escapeHtml(_pdfTitle)+(_pdfPeriod?'<span>'+_pdfPeriod+'</span>':'')+'</div>');
