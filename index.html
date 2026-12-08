@@ -13238,7 +13238,6 @@ function applyAppUpdatePres(){
 // the service worker and clears caches, then reloads. Local data lives in
 // localStorage/Drive, not in the cache, so this is safe.
 function forceAppUpdate(){
-  if(!confirm(tp('update_app_confirm')))return;
   var tasks=[];
   if('serviceWorker' in navigator){
     tasks.push(navigator.serviceWorker.getRegistrations().then(function(regs){
