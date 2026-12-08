@@ -21952,6 +21952,7 @@ function roosterWizFinish(){
   roosterData=fresh; _rooResetUi(); _rooSetOpen=false; _rooBodyOpen=true; _rooYear=false; _roosterTab='rooster'; _wz=null;
   closeModals(); saveRooster(); renderRooster();
 }
+function roosterSetWeekNums(on){ roosterData.weekNums=!!on; saveRooster(); }
 function roosterSetOnline(on){ roosterData.online=!!on; saveRooster(); renderRooster(); }
 function roosterTogglePresencial(sab){
   if(!roosterData.presencial) roosterData.presencial=[];
@@ -22238,6 +22239,7 @@ function renderRoosterMain(){
   h+='<div id="rooster-opts" style="display:none;padding:2px 2px 4px">';
   h+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" onchange="roosterSetYear(this.checked)"'+(_rooYear?' checked':'')+' style="width:14px;height:14px;flex-shrink:0"><span>'+tp('rooster_year_view')+'</span></label>';
   h+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" onchange="roosterSetOnline(this.checked)"'+(roosterData.online?' checked':'')+' style="width:14px;height:14px;flex-shrink:0"><span>'+tp('rooster_online_mode')+'</span></label>';
+  h+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" onchange="roosterSetWeekNums(this.checked)"'+(roosterData.weekNums?' checked':'')+' style="width:14px;height:14px;flex-shrink:0"><span>'+tMap({nl:'Weeknummers in de PDF',en:'Week numbers in the PDF',es:'Números de semana en el PDF',fr:'Numéros de semaine dans le PDF',de:'Wochennummern im PDF',ro:'Numere de săptămână în PDF',it:'Numeri di settimana nel PDF',pt:'Números da semana no PDF'})+'</span></label>';
   // History-optie — zodra aangevinkt houdt Genereer rooster rekening met wie
   // de vorige Sabbath (in de vorige periode) al bij elke gemeente stond, zodat
   // die spreker niet meteen weer wordt ingepland aan het begin van deze periode.
@@ -23119,6 +23121,7 @@ function roosterExport(){
   var tbl;
   if(!_pdfVert){
   tbl='<table class="rooster-tbl"><thead>';
+  if(roosterData.weekNums) tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th'+(_isP(sab)?' class="pres"':'')+'>'+roosterISOWeek(new Date(sab))+'</th>';}).join('')+'</tr>';
   tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_month')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+MAANDEN[parseInt(dp[1])-1]+'</th>';}).join('')+'</tr>';
   tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_date')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+parseInt(dp[2])+'</th>';}).join('')+'</tr>';
   if(roosterData.online) tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th class="'+(_isP(sab)?'pres':'')+'" style="font-weight:400;font-size:8px">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</th>';}).join('')+'</tr>';
@@ -23144,10 +23147,10 @@ function roosterExport(){
   tbl+='</tbody></table>';
   } else {
     // Dates as rows, churches as columns (chosen via the on-screen toggle).
-    tbl='<table class="rooster-tbl vert"><thead><tr><th class="rlabel wk">'+tp('rooster_date_col')+'</th>'+(roosterData.online?'<th class="rlabel mo"></th>':'')+rowDefs.map(function(rd){return '<th>'+rd.kerk.naam+(rd.kerk.frequentie&&rd.kerk.frequentie>1?' ('+rd.dienst+')':'')+'</th>';}).join('')+'</tr></thead><tbody>';
+    tbl='<table class="rooster-tbl vert"><thead><tr><th class="rlabel wk">'+tp('rooster_date_col')+'</th>'+((roosterData.online||roosterData.weekNums)?'<th class="rlabel mo"></th>':'')+rowDefs.map(function(rd){return '<th>'+rd.kerk.naam+(rd.kerk.frequentie&&rd.kerk.frequentie>1?' ('+rd.dienst+')':'')+'</th>';}).join('')+'</tr></thead><tbody>';
     sabbaths.forEach(function(sab,si){
       var dp=sab.split('-');
-      tbl+='<tr'+(_isP(sab)?' class="pres"':((si%2===1&&!roosterData.online)?' class="alt"':''))+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td>'+(roosterData.online?'<td class="rlabel wkn">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</td>':'');
+      tbl+='<tr'+(_isP(sab)?' class="pres"':((si%2===1&&!roosterData.online)?' class="alt"':''))+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td>'+((roosterData.online||roosterData.weekNums)?'<td class="rlabel wkn">'+(roosterData.weekNums?roosterISOWeek(new Date(sab)):'')+((roosterData.weekNums&&roosterData.online)?'<br>':'')+(roosterData.online?(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom'):'')+'</td>':'');
       rowDefs.forEach(function(rd){ tbl+=_pdfCell(sab,rd.kerk,rd.dienst); });
       tbl+='</tr>';
     });
