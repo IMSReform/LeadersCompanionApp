@@ -21229,6 +21229,7 @@ function getRoosterSabbaths(){
 function navToRooster(){
   // Sync workers into sprekers list (add new ones, keep existing)
   Object.keys(workers).forEach(function(wn,i){
+    if((roosterData.removedWorkers||[]).indexOf(wn)>=0)return; // removed by hand from this rooster
     if(!roosterData.sprekers.find(function(s){return s.naam===wn&&s.type==='worker';})){
       roosterData.sprekers.push({id:'w-'+i, naam:wn, type:'worker', beschikbaar:[], onbeschikbaar:[], voorkeur:[]});
     }
@@ -21432,7 +21433,7 @@ function renderRoosterSprekers(){
     h += '<div style="display:flex;align-items:center;gap:6px">';
     h += '<button onclick="event.stopPropagation();roosterToggleSprekerActief('+i+')" title="'+(actief?tp('rooster_pause_tooltip'):tp('rooster_resume_tooltip'))+'" style="background:none;border:1.5px solid '+(actief?'var(--border)':'#E8A838')+';border-radius:20px;color:'+(actief?'var(--text3)':'#E8A838')+';cursor:pointer;font-size:10px;font-weight:700;padding:3px 9px">'+(actief?tp('rooster_pause_btn'):tp('rooster_resume_btn'))+'</button>';
     h += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" style="transition:transform .2s;transform:rotate('+(open?'180':'0')+'deg)"><polyline points="6 9 12 15 18 9"/></svg>';
-    if(s.type!=='worker') h += '<button onclick="event.stopPropagation();roosterDeleteSpreker('+i+')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px">✕</button>';
+    h += '<button onclick="event.stopPropagation();roosterDeleteSpreker('+i+')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px">✕</button>';
     h += '</div></div>';
 
     // ── ACCORDION BODY ──
@@ -22122,7 +22123,7 @@ function roosterAddSpreker(){
 function roosterSetSprekerType(i,t){ var s=roosterData.sprekers[i]; if(!s) return; s.type=t; saveRooster(); renderRooster(); }
 function roosterSetPresOK(i,on){ var s=roosterData.sprekers[i]; if(!s) return; s.presencialOK=!!on; saveRooster(); renderRooster(); }
 function roosterSetSprekerMax(i,v){ var s=roosterData.sprekers[i]; if(!s) return; var n=parseInt(v,10); s.maxKeer=(n>0)?n:0; saveRooster(); renderRooster(); }
-function roosterDeleteSpreker(i){if(confirm(tp('rooster_delete_speaker_confirm'))){roosterData.sprekers.splice(i,1);saveRooster();renderRooster();}}
+function roosterDeleteSpreker(i){if(confirm(tp('rooster_delete_speaker_confirm'))){var sp=roosterData.sprekers[i];if(sp&&sp.type==='worker'){if(!roosterData.removedWorkers)roosterData.removedWorkers=[];if(roosterData.removedWorkers.indexOf(sp.naam)<0)roosterData.removedWorkers.push(sp.naam);}roosterData.sprekers.splice(i,1);saveRooster();renderRooster();}}
 function roosterToggleSprekerActief(i){
   var s=roosterData.sprekers[i]; if(!s)return;
   s.actief = s.actief===false; // toggle: was gepauzeerd(false) -> actief(true), was actief -> gepauzeerd(false)
