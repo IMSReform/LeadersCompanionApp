@@ -23119,7 +23119,6 @@ function roosterExport(){
   var tbl;
   if(!_pdfVert){
   tbl='<table class="rooster-tbl"><thead>';
-  tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th'+(_isP(sab)?' class="pres"':'')+'>'+roosterISOWeek(new Date(sab))+'</th>';}).join('')+'</tr>';
   tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_month')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+MAANDEN[parseInt(dp[1])-1]+'</th>';}).join('')+'</tr>';
   tbl+='<tr><th class="rlabel">'+tp('rooster_pdf_date')+'</th>'+sabbaths.map(function(sab){var dp=sab.split('-');return '<th'+(_isP(sab)?' class="pres"':'')+'>'+parseInt(dp[2])+'</th>';}).join('')+'</tr>';
   if(roosterData.online) tbl+='<tr><th class="rlabel"></th>'+sabbaths.map(function(sab){return '<th class="'+(_isP(sab)?'pres':'')+'" style="font-weight:400;font-size:8px">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</th>';}).join('')+'</tr>';
@@ -23145,10 +23144,10 @@ function roosterExport(){
   tbl+='</tbody></table>';
   } else {
     // Dates as rows, churches as columns (chosen via the on-screen toggle).
-    tbl='<table class="rooster-tbl vert"><thead><tr><th class="rlabel wk">'+tp('rooster_date_col')+'</th><th class="rlabel mo"></th>'+rowDefs.map(function(rd){return '<th>'+rd.kerk.naam+(rd.kerk.frequentie&&rd.kerk.frequentie>1?' ('+rd.dienst+')':'')+'</th>';}).join('')+'</tr></thead><tbody>';
+    tbl='<table class="rooster-tbl vert"><thead><tr><th class="rlabel wk">'+tp('rooster_date_col')+'</th>'+(roosterData.online?'<th class="rlabel mo"></th>':'')+rowDefs.map(function(rd){return '<th>'+rd.kerk.naam+(rd.kerk.frequentie&&rd.kerk.frequentie>1?' ('+rd.dienst+')':'')+'</th>';}).join('')+'</tr></thead><tbody>';
     sabbaths.forEach(function(sab,si){
       var dp=sab.split('-');
-      tbl+='<tr'+(_isP(sab)?' class="pres"':((si%2===1&&!roosterData.online)?' class="alt"':''))+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td><td class="rlabel wkn">'+roosterISOWeek(new Date(sab))+(roosterData.online?'<br>'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom'):'')+'</td>';
+      tbl+='<tr'+(_isP(sab)?' class="pres"':((si%2===1&&!roosterData.online)?' class="alt"':''))+'><td class="rlabel">'+parseInt(dp[2])+' '+MAANDEN[parseInt(dp[1])-1]+'</td>'+(roosterData.online?'<td class="rlabel wkn">'+(_rooPres(sab)?tp('rooster_onsite_lbl'):'Zoom')+'</td>':'');
       rowDefs.forEach(function(rd){ tbl+=_pdfCell(sab,rd.kerk,rd.dienst); });
       tbl+='</tr>';
     });
