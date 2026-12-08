@@ -22431,9 +22431,8 @@ function renderRoosterMain(){
   // reference newsletter layout). ──
   h+='<div class="card" style="padding:12px 14px;margin-bottom:8px">';
   h+='<div class="card-label" style="margin-bottom:6px">'+tp('rooster_footnotes_title')+'</div>';
-  h+='<div style="font-size:11px;color:var(--text3);margin-bottom:8px">'+tp('rooster_footnotes_help')+'</div>';
-  h+='<textarea id="rp-voetnoten" rows="4" placeholder="'+tp('rooster_footnotes_ph')+'" oninput="roosterSetVoetnoten(this.value)" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box;resize:vertical;font-family:inherit">'+(roosterData.voetnoten||[]).join('\n')+'</textarea>';
-  h+='<div id="rp-voetnoten-num" style="margin-top:8px;font-size:12px;color:var(--text2);line-height:1.6">'+roosterFootNumHtml()+'</div>';
+  h+='<div style="font-size:11px;color:var(--text3);margin-bottom:8px">'+tMap({nl:'Voetnoten maak je in het venster van een rooster-vak. Hier kun je ze aanpassen of verwijderen.',en:'You create footnotes in a schedule cell\'s window. Here you can edit or remove them.',es:'Las notas al pie se crean en la ventana de una celda del programa. Aquí puedes editarlas o quitarlas.',fr:'Les notes de bas de page se créent dans la fenêtre d\'une case du programme. Ici vous pouvez les modifier ou les retirer.',de:'Fußnoten legst du im Fenster einer Planzelle an. Hier kannst du sie ändern oder entfernen.',ro:'Notele de subsol se creează în fereastra unei celule din program. Aici le poți modifica sau elimina.',it:'Le note si creano nella finestra di una cella del programma. Qui puoi modificarle o rimuoverle.',pt:'As notas de rodapé criam-se na janela de uma célula da programação. Aqui pode editá-las ou removê-las.'})+'</div>';
+  h+='<div id="rp-voetnoten-num">'+roosterFootEditHtml()+'</div>';
   h+='</div>';
   h+='<div class="card" style="padding:12px 14px;margin-bottom:8px">';
   h+='<div class="card-label" style="margin-bottom:6px">'+tMap({nl:'Algemene notities (in PDF)',en:'General notes (in PDF)',es:'Notas generales (en PDF)',fr:'Notes générales (dans le PDF)',de:'Allgemeine Notizen (im PDF)',ro:'Note generale (în PDF)',it:'Note generali (nel PDF)',pt:'Notas gerais (no PDF)'})+'</div>';
@@ -22995,6 +22994,27 @@ function roosterWordOn(){ return roosterData.wordOn!==undefined?!!roosterData.wo
 function roosterSetWordOn(v){ roosterData.wordOn=!!v; saveRooster(); renderRooster(); }
 function roosterFootNumHtml(){
   return (roosterData.voetnoten||[]).map(function(t,i){return '<div><b style="display:inline-block;min-width:20px;color:var(--brand)">'+(i+1)+'.</b>'+escapeHtml(t)+'</div>';}).join('');
+}
+function roosterFootEditHtml(){
+  return (roosterData.voetnoten||[]).map(function(t,i){return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:20px;color:var(--brand)">'+(i+1)+'.</b><input type="text" value="'+escapeHtml(t)+'" onchange="roosterEditFoot('+i+',this.value)" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);font-family:inherit"><button type="button" class="btn sm" onclick="roosterDelFoot('+i+')" aria-label="-" style="padding:4px 10px">&minus;</button></div>';}).join('');
+}
+function roosterEditFoot(i,val){
+  val=String(val||'').trim();
+  if(!val){roosterDelFoot(i);return;}
+  roosterPushUndo();
+  roosterData.voetnoten[i]=val;
+  saveRooster();
+}
+function roosterDelFoot(i){
+  roosterPushUndo();
+  roosterData.voetnoten.splice(i,1);
+  (roosterData.rooster||[]).forEach(function(r){
+    if(!r.voetnoot)return;
+    if(r.voetnoot===i+1)delete r.voetnoot;
+    else if(r.voetnoot>i+1)r.voetnoot--;
+  });
+  saveRooster();
+  renderRooster();
 }
 function roosterSetVoetnoten(text){
   roosterData.voetnoten=text.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>0;});
