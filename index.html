@@ -23061,6 +23061,11 @@ function roosterISOWeek(d){
 function roosterExport(){
   var _printFrame=_createPrintFrame();
   var w=_printFrame.contentWindow;
+  var _expTitle=(roosterData.listName&&roosterData.listName.trim())||((roosterData.purpose||'prediking')==='prediking'?tp('rooster_pdf_title'):roosterPurposeLabel());
+  // Browsers use the page title as the saved PDF's file name (for an iframe print, the TOP page's title)
+  var _oldDocTitle=document.title; document.title=_expTitle;
+  var _restoreTitle=function(){ document.title=_oldDocTitle; };
+  setTimeout(_restoreTitle,60000);
   var kerken=roosterData.kerken; var sprekers=roosterData.sprekers;
   var sabbaths=getRoosterSabbaths();
   var MAANDEN=_rooMon();
@@ -23146,7 +23151,7 @@ function roosterExport(){
   }
 
   var style=''
-    +'@page{size:A5;margin:0}'
+    +'@page{size:A4;margin:0}'
     +'*{box-sizing:border-box}'
     // Browsers strip background colors/images from print output by default
     // (a "save ink" default), which is why the blue header and light-blue
@@ -23156,7 +23161,7 @@ function roosterExport(){
     +'*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}'
     // Tightened overall — was padding:8mm, read as noticeably airier than
     // the reference layout once side by side.
-    +'body{font-family:Arial,Helvetica,sans-serif;color:#1a2733;margin:0;padding:16mm 10mm 0;width:148mm;font-size:9px}.pgbreak{break-before:page;page-break-before:always;padding-top:16mm}'
+    +'body{font-family:Arial,Helvetica,sans-serif;color:#1a2733;margin:0;padding:16mm 10mm 0;width:210mm;font-size:9px}.pgbreak{break-before:page;page-break-before:always;padding-top:16mm}'
     +'.pg{width:100%;border-collapse:collapse}.pg>thead>tr>td,.pg>tfoot>tr>td,.pg>tbody>tr>td{padding:0;border:none}'
     +'.pdf-title{font-size:13px;font-weight:700;color:#335781;margin:0 0 3mm}.pdf-title span{font-size:8.5px;font-weight:400;color:#666;margin-left:8px}'
     +'.quote-block{columns:3;column-gap:5mm;font-size:7.5px;line-height:1.25;margin-bottom:2mm;text-align:justify}'
@@ -23188,7 +23193,7 @@ function roosterExport(){
     +'.print-btn{margin-top:5mm;padding:8px 18px;background:#335781;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px}'
     +'@media print{.print-btn{display:none}}';
 
-  w.document.write('<html><head><title>Preekrooster</title><style>'+agenorFontFaceCss()+style+'</style></head><body>');
+  w.document.write('<html><head><title>'+escapeHtml(_expTitle)+'</title><style>'+agenorFontFaceCss()+style+'</style></head><body>');
   // Gabriel: "could you use the logo of the church.. isotope and write the
   // name of the church in the same way in each language .. for the
   // rooster.. so, don't use the logo with the name, just the isotope and
@@ -23219,7 +23224,7 @@ function roosterExport(){
   w.document.write('<script>(function(){'
     +'function paginate(){var tbl=document.querySelector(".rooster-tbl");if(!tbl)return;var body=tbl.tBodies[0];if(!body||body.rows.length<2)return;'
     +'var pr=document.createElement("div");pr.style.cssText="height:100mm;position:absolute;visibility:hidden";document.body.appendChild(pr);var mm=pr.offsetHeight/100;document.body.removeChild(pr);'
-    +'var limit=195*mm,topPad=16*mm,head=tbl.tHead,headH=head?head.offsetHeight:0;'
+    +'var limit=281*mm,topPad=16*mm,head=tbl.tHead,headH=head?head.offsetHeight:0;'
     +'var y=tbl.getBoundingClientRect().top+window.pageYOffset+headH;var rows=Array.prototype.slice.call(body.rows);'
     +'var hs=rows.map(function(r){return r.getBoundingClientRect().height;});var chunks=[[]];'
     +'rows.forEach(function(r,i){if(y+hs[i]>limit&&chunks[chunks.length-1].length){chunks.push([]);y=topPad+headH;}chunks[chunks.length-1].push(r);y+=hs[i];});'
@@ -23232,6 +23237,7 @@ function roosterExport(){
     +'})();<\/script>');
   w.document.write('</body></html>');
   w.document.close();
+  try{ w.addEventListener('afterprint',_restoreTitle); window.addEventListener('afterprint',_restoreTitle); }catch(e){}
   _armPrintFrameCleanup(_printFrame);
 }
 
