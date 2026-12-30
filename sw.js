@@ -18,7 +18,8 @@
 // already-installed devices instead of them being stuck on old cached
 // code forever. Other same-origin assets stay cache-first (they rarely
 // change and cache-first keeps things fast).
-const CACHE = 'zda-president-v1';
+// Not 'zda-...': the Workers Companion worker clears old caches starting with 'zda-'.
+const CACHE = 'leaders-companion-v1';
 const SHELL_URL = self.registration.scope;
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -38,7 +39,8 @@ self.addEventListener('message', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(ks => Promise.all(
-      ks.filter(k => k !== CACHE).map(k => caches.delete(k))
+      // only this app's own old caches: other apps share this origin
+      ks.filter(k => (k.startsWith('leaders-companion-') || k.startsWith('zda-president-')) && k !== CACHE).map(k => caches.delete(k))
     ))
   );
   self.clients.claim();

@@ -6,7 +6,9 @@
   "background_color": "#335781",
   "theme_color": "#335781",
   "orientation": "portrait",
+  "id": "/LeadersCompanionApp/",
   "start_url": "./",
+  "scope": "./",
   "icons": [
     {
       "src": "leaders-icon-192.png",
